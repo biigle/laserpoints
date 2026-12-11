@@ -91,9 +91,7 @@ class DetectManual
             'area' => $area,
             'count' => $count,
             'method' => self::METHOD,
-            // The coordinates are flipped in the output. This is kept for backwards
-            // compatibility with the results of the previous detection script.
-            'points' => array_map(fn ($point) => [$point[1], $point[0]], $points),
+            'points' => $points,
         ];
     }
 

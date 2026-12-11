@@ -88,6 +88,32 @@ class ProcessImageManualJobTest extends TestCase
         $this->assertSame(1, $this->image->fresh()->attrs['a']);
     }
 
+    public function testHandleStoresAnnotationCoordinates()
+    {
+        // Use the real detection and asymmetric points, so a swap of x and y in the
+        // stored result would be noticed.
+        $image = Image::convert(ImageTest::create([
+            'attrs' => ['width' => 1000, 'height' => 800],
+        ]));
+        foreach ([[100, 200], [200, 200]] as $point) {
+            ImageAnnotationLabel::factory()->create([
+                'label_id' => $this->label->id,
+                'annotation_id' => ImageAnnotation::factory()->create([
+                    'points' => $point,
+                    'shape' => Shape::POINT,
+                    'image_id' => $image->id,
+                ])->id,
+            ]);
+        }
+
+        with(new ProcessImageManualJob($image, $this->label, 30))->handle();
+
+        $laserpoints = $image->fresh()->laserpoints;
+        $this->assertFalse($laserpoints['error']);
+        $this->assertSame('manual', $laserpoints['method']);
+        $this->assertSame([[100, 200], [200, 200]], $laserpoints['points']);
+    }
+
     public function testHandleDuplicateLabels()
     {
         // The same label can be attached to the same annotation by multiple users. The
