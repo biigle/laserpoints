@@ -55,12 +55,13 @@ class DetectManualTest extends TestCase
         $this->assertEqualsWithDelta(self::EXPECTED_AREA / 2, $output['area'], 1e-6);
     }
 
-    public function testExecuteFlipsPoints()
+    public function testExecutePointsAreXY()
     {
+        $points = [[100, 200], [200, 200], [100, 300], [200, 300]];
         $detect = new DetectManual;
-        $output = $detect->execute(1000, 1000, 50, [[10, 20], [110, 20]]);
+        $output = $detect->execute(1000, 1000, 50, $points);
 
-        $this->assertSame([[20, 10], [20, 110]], $output['points']);
+        $this->assertSame($points, $output['points']);
     }
 
     public function testExecuteUnknownDimensions()
